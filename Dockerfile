@@ -1,5 +1,5 @@
-# Gunakan .NET SDK untuk build aplikasi
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+# 1. Gunakan .NET SDK 10.0 untuk build aplikasi
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /app
 
 # Copy file csproj dan restore dependencies
@@ -10,12 +10,12 @@ RUN dotnet restore
 COPY . ./
 RUN dotnet publish -c Release -o out
 
-# Gunakan runtime .NET untuk menjalankan aplikasi
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+# 2. Gunakan runtime ASP.NET Core 10.0 untuk menjalankan aplikasi
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 COPY --from=build /app/out .
 
-# Render menggunakan port dinamis, .NET harus mendengarkan di port tersebut
+# Port dinamis untuk Railway / Render
 ENV ASPNETCORE_URLS=http://+:10000
 
 ENTRYPOINT ["dotnet", "FitTrack.API.dll"]
